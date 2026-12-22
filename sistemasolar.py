@@ -1,44 +1,48 @@
-# Simulación del Sistema solar <33
-"""Este programa dibuja el Sol y los planetas dando vueltas, cada uno con su nombre.
- Puedes añadir un planeta inventado: el programa te dice dónde se coloca
-ara no chocar y tú eliges a qué velocidad va.
-Cada planeta gira en su propio círculo, separado de los demás.
-Los nombres de los planetas se guardan en un archivo de texto"""
+# Simulacion del sistema solar <33
+""" Este programa dibuja el Sol y los planetas dando vueltas, (cada uno con su nombre),
+además puedes añadir un planeta inventado (El programa te dice dónde se coloca
+# porque sino se chocaría) y tú eliges a qué velocidad va.
+La logica del programa corresponde a que cada planeta gira en su propio círculo, separado de los demás."""
 
-import math      # para calcular puntos de un círculo
-import random    # para poner las estrellas al azar
-import time      # para hacer pequeñas pausas
-import turtle    # para dibujar
+import math      
+import random    
+import time      # para pausas
+import turtle    # para dibujar los "planetas"
+import tkinter   # turtle lo usa para crear la ventana
 
-# Tres listas en el mismo orden: nombres, colores y tamaños
+# Nombres, Colores y Tamaños en orden por lista 
+# (Se que podría ser tupla pero me aclaro mejor con listas):
+
 nombres = ["Mercurio", "Venus", "Tierra", "Marte",
            "Jupiter", "Saturno", "Urano", "Neptuno"]
+
 colores = ["gray", "orange", "dodgerblue", "orangered",
            "tan", "gold", "turquoise", "mediumpurple"]
+
 tamanos = [10, 16, 18, 14, 28, 24, 20, 20]
 
 
-# Distancia al Sol del planeta que está en la posición i
+# Distancia al Sol del planeta x:
 def distancia(i):
-    return 55 + i * 35       # cada uno 35 puntos más lejos que el anterior
+    return 55 + i * 35       # Cada planeta 35 puntos más lejos que el anterior
 
 
-# Velocidad: cuanto más lejos del Sol, más lento
+# Velocidad: cuanto más lejos del Sol, más lento:
 def velocidad(radio):
-    return 30 / math.sqrt(radio)     # sqrt es la raíz cuadrada
+    return 30 / math.sqrt(radio)    
 
 
-# Crea una bola de un color y un tamaño
+# Crea una "planeta" de un color y un tamaño:
 def crear_bola(color, tamano):
-    bola = turtle.Turtle()         # creamos una tortuga
-    bola.shape("circle")           # con forma de círculo
-    bola.color(color)              # de este color
-    bola.shapesize(tamano / 20)    # la bola normal mide 20
+    bola = turtle.Turtle()         # creamos un planeta(bola)
+    bola.shape("circle")           
+    bola.color(color)             
+    bola.shapesize(tamano / 20)   
     bola.penup()                   # para que no pinte rayas
     return bola
 
 
-# Crea una tortuga invisible para escribir o dibujar
+# Crea una tortuga invisible para dibujar las lineas:
 def crear_lapiz(color):
     lapiz = turtle.Turtle()
     lapiz.hideturtle()             # no se ve la tortuga
@@ -52,100 +56,111 @@ velocidades = []
 for i in range(len(nombres)):
     velocidades.append(velocidad(distancia(i)))
 
-# PASO 1: preguntar por un planeta nuevo
-nombre = input("Nombre de tu planeta (Enter para no añadir): ")
+
+
+
+
+
+# AHORA, preguntar al usuario por el planeta que quiera añadir:
+nombre = input("Introduce el nombre de tu planeta: ")
 
 if nombre == "":
     print("Verás los 8 planetas.")
 elif len(nombre) > 15:
-    print("Nombre demasiado largo, no se añade.")
+    print("Nombre muy largo, no te flipes")
 else:
-    nombres.append(nombre)         # lo añadimos a las tres listas
-    colores.append("limegreen")
+    nombres.append(nombre)         # Lo añadimos a las tres listas
+    colores.append("pink")
     tamanos.append(18)
 
-    radio = distancia(len(nombres) - 1)    # es el último de la lista
+    radio = distancia(len(nombres) - 1)    # Porque es el último de la lista
 
-    # El usuario elige la velocidad. Repetimos hasta que sea válida
+    # El usuario elige la velocidad. 
+    # Repetimos hasta que sea válida pior ejemplo entre (0.5 y 10).
+
     v = 0
     while v < 0.5 or v > 10:
-        texto = input("Elige su velocidad (de 0.5 a 10): ")
-        texto = texto.replace(",", ".")          # permite escribir 2,5
-        # isdecimal comprueba que solo hay números (quitando un punto)
+        texto = input("Elige la velocidad (de 0.5 a 10): ")
+        texto = texto.replace(",", ".")          # Permite escribir . y ,
         if texto.replace(".", "", 1).isdecimal():
-            v = float(texto)                     # convertimos a número
+            v = float(texto)                     #Convierte porsi a número si has escrito
         if v < 0.5 or v > 10:
-            print("Escribe un número entre 0.5 y 10.")
+            print("Escribe un número entre (0.5 y 10): ")
 
-    velocidades.append(v)          # guardamos su velocidad
-    pasos = 2 * math.pi * radio / v        # longitud del círculo / velocidad
+    velocidades.append(v)          
+    pasos = 2 * math.pi * radio / v        
 
-    print("\n--- Tu planeta", nombre, "---")
+    print(f"Tu planeta", {nombre})
     print("Posición: después de Neptuno, a", radio, "puntos del Sol.")
-    print("Separación con Neptuno:", radio - distancia(7), "puntos, así no chocan.")
-    print("Velocidad elegida:", v, "puntos en cada paso de la animación.")
+    print("Separación con Neptuno:", radio - distancia(7))
+    print("Velocidad elegida:", v)
     print("No chocará a ninguna velocidad: nadie más usa su círculo.")
     print("Tarda", round(pasos), "pasos en dar una vuelta al Sol.\n")
 
-# PASO 2: guardar los nombres en un archivo
+# Para guardar los nombres en un archivo
 archivo = open("planetas.txt", "w", encoding="utf-8")
 for planeta in nombres:
     archivo.write(planeta + "\n")
 archivo.close()
 
-# PASO 3: preparar la ventana
+#Ponerlo bonito
 turtle.setup(750, 750)
 turtle.bgcolor("black")
 turtle.title("Sistema Solar")
-turtle.tracer(0)                   # dibujar todo a la vez
+turtle.tracer(0)                   #Esto dibuja todo a la vez
 
-# PASO 4: estrellas de fondo
+# Poner estrellitas de fondo
 fondo = crear_lapiz("white")
 for estrella in range(150):
     fondo.goto(random.randint(-370, 370), random.randint(-370, 370))
-    fondo.dot(2)                   # un punto pequeño
+    fondo.dot(2)                   
 
-# PASO 5: dibujar los círculos por donde van los planetas
+# Dibujar las orbitas (círculos por donde van los planetas fijos)
 camino = crear_lapiz("dimgray")
 for i in range(len(nombres)):
-    camino.goto(0, -distancia(i))  # el círculo empieza abajo
+    camino.goto(0, -distancia(i))  
     camino.pendown()
     camino.circle(distancia(i))
     camino.penup()
 
-# PASO 6: el Sol en el centro
-crear_bola("orange", 56)           # borde del Sol
-crear_bola("yellow", 46)           # centro del Sol
+#El Sol tiene que estar en el centro
+crear_bola("orange", 56)           
+crear_bola("yellow", 46)           # centro y borde sino mancha
 
-# PASO 7: el anillo de Saturno (un óvalo aplastado)
+
+# El anillo de Saturno (un óvalo aplastado)
 anillo = crear_bola("khaki", 20)
-anillo.shapesize(0.3, 2.2)         # poco alto y muy ancho
+anillo.shapesize(0.3, 2.2)         
 
-# PASO 8: una bola y un lápiz para el nombre de cada planeta
+# Una bola y un lápiz para el nombre de cada planeta
 bolas = []
 letreros = []
 for i in range(len(nombres)):
     bolas.append(crear_bola(colores[i], tamanos[i]))
     letreros.append(crear_lapiz("white"))
 
-# PASO 9: mover los planetas
-for tiempo in range(3000):
-    for i in range(len(nombres)):
-        radio = distancia(i)
-        angulo = tiempo * velocidades[i] / radio
-        x = radio * math.cos(angulo)
-        y = radio * math.sin(angulo)
-        bolas[i].goto(x, y)
+# Mover los planetas y NOMBRE encima
+# Añadir "try" y "except" para que si cierras la ventana no d error.
+try:
+    for tiempo in range(3000):
+        for i in range(len(nombres)):
+            radio = distancia(i)
+            angulo = tiempo * velocidades[i] / radio
+            x = radio * math.cos(angulo)
+            y = radio * math.sin(angulo)
+            bolas[i].goto(x, y)
 
-        # escribimos el nombre encima del planeta
-        letreros[i].clear()        # borramos el nombre anterior
-        letreros[i].goto(x, y + tamanos[i] / 2)
-        letreros[i].write(nombres[i], align="center", font=("Arial", 9, "bold"))
+            # Escribimos el nombre encima del planeta
+            letreros[i].clear()        # Borramos el nombre anterior
+            letreros[i].goto(x, y + tamanos[i] / 2)
+            letreros[i].write(nombres[i], align="center", font=("Arial", 9, "bold"))
 
-        if nombres[i] == "Saturno":
-            anillo.goto(x, y)      # el anillo sigue a Saturno
+            if nombres[i] == "Saturno":
+                anillo.goto(x, y)      # El anillo sigue a Saturno
 
-    turtle.update()
-    time.sleep(0.03)
+        turtle.update()
+        time.sleep(0.03)
 
-turtle.done()
+    turtle.done()
+except (turtle.Terminator, tkinter.TclError):
+    print("Has cerrado la simulación. ¡Chauu!")
